@@ -1,9 +1,27 @@
 import json
 import os
 import sys
+import re
 import traceback
 from io import StringIO
 from typing import List
+
+def analyze_error_with_ai(
+code: str,
+traceback_text: str,
+) -> List[int]:
+lines = []
+
+```
+for match in re.finditer(
+    r'line (\d+)',
+    traceback_text
+):
+    lines.append(int(match.group(1)))
+
+return sorted(set(lines))
+```
+
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -46,7 +64,7 @@ def execute_python_code(code: str) -> dict:
     sys.stdout = StringIO()
 
     try:
-        exec(code)
+        exec(code, {"name": "main"})
 
         output = sys.stdout.getvalue()
 
@@ -66,11 +84,21 @@ def execute_python_code(code: str) -> dict:
     finally:
         sys.stdout = old_stdout
 
-
 def analyze_error_with_ai(
-    code: str,
-    traceback_text: str,
+code: str,
+traceback_text: str,
 ) -> List[int]:
+lines = []
+
+```
+for match in re.finditer(
+    r'line (\d+)',
+    traceback_text
+):
+    lines.append(int(match.group(1)))
+
+return sorted(set(lines))
+
     """
     Use AI Pipe + Gemini to identify error line numbers.
     """
